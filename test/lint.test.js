@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { lint, lintSkill, lintMdc, splitFrontmatter, findFiles, MESSAGES } from "../src/index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -79,6 +80,29 @@ test("todos los códigos tienen mensaje en español e inglés", () => {
   assert.match(r.results[0].issues.find((i) => i.code === "skill/name-format").message, /Invalid/);
 });
 
+test("frontmatter vacío (---) se reporta como campos faltantes, no como frontmatter ausente", () => {
+  assert.equal(splitFrontmatter("---\n---\ncuerpo").hasFrontmatter, true);
+  assert.deepEqual(codes(lintSkill("/tmp/x/SKILL.md", "---\n---\ncuerpo")), ["skill/description-missing", "skill/name-missing"]);
+});
+
+test("enlace con % suelto no tumba la revisión y cuenta como enlace roto", () => {
+  const issues = lintSkill("/tmp/x/SKILL.md", "---\nname: x\ndescription: Una descripción suficientemente larga, usar cuando haga falta.\n---\n[a](100%.md)\n");
+  assert.deepEqual(codes(issues), ["skill/broken-link"]);
+});
+
+test("enlaces simbólicos que vuelven a la carpeta no provocan bucles", () => {
+  const root = mkdtempSync(path.join(here, ".tmp-"));
+  try {
+    const skill = path.join(root, "skills", "a");
+    mkdirSync(skill, { recursive: true });
+    writeFileSync(path.join(skill, "SKILL.md"), "---\nname: a\n---\n");
+    symlinkSync(root, path.join(skill, "loop"), "dir");
+    assert.deepEqual(findFiles([root]), [path.join(skill, "SKILL.md")]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("CLI: exit codes, --json, --strict", () => {
   execFileSync("node", [cli, fx("good")]); // no lanza => exit 0
   const bad = spawnSync("node", [cli, "--json", fx("bad")], { encoding: "utf8" });
@@ -94,4 +118,39 @@ test("CLI: exit codes, --json, --strict", () => {
   assert.equal(missing.status, 2);
   const help = spawnSync("node", [cli, "--help", "--lang", "en"], { encoding: "utf8" });
   assert.match(help.stdout, /Usage/);
+});
+
+test("CLI: --lang inválido es error de uso; --version funciona", () => {
+  const bad = spawnSync("node", [cli, "--lang", "fr", fx("good")], { encoding: "utf8" });
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /--lang debe ser es o en/);
+  const version = spawnSync("node", [cli, "--version"], { encoding: "utf8" });
+  assert.equal(version.status, 0);
+  assert.match(version.stdout, /^\d+\.\d+\.\d+\n$/);
+});
+
+test("CLI: carpeta sin skills avisa en stderr y sale con 0", () => {
+  const dir = mkdtempSync(path.join(here, ".tmp-"));
+  try {
+    const r = spawnSync("node", [cli, "--lang", "en", dir], { encoding: "utf8" });
+    assert.equal(r.status, 0);
+    assert.match(r.stderr, /No SKILL\.md or \.mdc files found/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("CLI: las anotaciones de GitHub escapan % , : y saltos de línea", () => {
+  const dir = mkdtempSync(path.join(here, ".tmp-"));
+  try {
+    const file = path.join(dir, "a,b.mdc");
+    writeFileSync(file, "sin frontmatter\n");
+    const r = spawnSync("node", [cli, file], { encoding: "utf8", env: { ...process.env, GITHUB_ACTIONS: "true" } });
+    assert.equal(r.status, 0);
+    const line = r.stdout.split("\n").find((l) => l.startsWith("::warning"));
+    assert.ok(line, r.stdout);
+    assert.match(line, /file=[^,]*a%2Cb\.mdc,line=1,title=mdc\/missing-frontmatter::/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

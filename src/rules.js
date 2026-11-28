@@ -86,7 +86,7 @@ function brokenLinks(filePath, body, startLine) {
     for (const m of clean.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
       const target = m[1];
       if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) continue; // URLs, anclas, rutas absolutas
-      const rel = decodeURI(target.split("#")[0].split("?")[0]);
+      const rel = safeDecode(target.split("#")[0].split("?")[0]);
       if (!rel) continue;
       if (!existsSync(path.join(base, rel))) {
         issues.push(issue("error", "skill/broken-link", { target }, startLine + i));
@@ -95,6 +95,9 @@ function brokenLinks(filePath, body, startLine) {
   });
   return issues;
 }
+
+// Un "%" suelto (p. ej. "100%.md") no es codificación válida: se usa tal cual.
+const safeDecode = (s) => { try { return decodeURI(s); } catch { return s; } };
 
 /** Reglas para un archivo de reglas de Cursor (.cursor/rules/*.mdc). */
 export function lintMdc(filePath, text) {

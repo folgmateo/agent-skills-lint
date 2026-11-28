@@ -6,11 +6,12 @@ import { parse } from "yaml";
  */
 export function splitFrontmatter(text) {
   const src = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
-  const m = src.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
+  // El bloque puede estar vacío ("---\n---"), por eso el contenido es opcional.
+  const m = src.match(/^---\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/);
   if (!m) {
     return { hasFrontmatter: false, data: null, error: null, body: src, bodyStartLine: 1 };
   }
-  const raw = m[1];
+  const raw = m[1] ?? "";
   const body = src.slice(m[0].length);
   const bodyStartLine = m[0].split("\n").length;
   try {
