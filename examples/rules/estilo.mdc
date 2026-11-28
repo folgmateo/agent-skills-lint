@@ -1,0 +1,8 @@
+---
+description: Estilo de código y commits del proyecto
+globs: "src/**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+- Escribí funciones pequeñas y con nombres claros.
+- Commits en formato Conventional Commits (`feat:`, `fix:`, `docs:`).

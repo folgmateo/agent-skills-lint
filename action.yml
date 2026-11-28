@@ -1,0 +1,39 @@
+name: "Agent Skills Lint"
+description: "Lint Agent Skills (SKILL.md) and Cursor rules (.mdc) / Revisa skills y reglas de Cursor"
+author: "Mateo Folgar"
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  path:
+    description: "Paths to lint, separated by spaces / Rutas a revisar"
+    required: false
+    default: "."
+  strict:
+    description: "Fail on warnings too / Fallar también con avisos"
+    required: false
+    default: "false"
+  lang:
+    description: "Message language: es | en"
+    required: false
+    default: "es"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Install
+      shell: bash
+      run: npm ci --omit=dev --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+    - name: Lint
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_LANG: ${{ inputs.lang }}
+      run: |
+        args=(--lang "$INPUT_LANG")
+        if [ "$INPUT_STRICT" = "true" ]; then args+=(--strict); fi
+        # shellcheck disable=SC2086
+        node "$GITHUB_ACTION_PATH/bin/agent-skills-lint.js" "${args[@]}" $INPUT_PATH

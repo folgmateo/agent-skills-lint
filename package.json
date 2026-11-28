@@ -1,0 +1,48 @@
+{
+  "name": "agent-skills-lint",
+  "version": "1.0.0",
+  "description": "Linter para Agent Skills (SKILL.md) y reglas de Cursor (.mdc), con mensajes en español e inglés y GitHub Action.",
+  "main": "src/index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node bin/agent-skills-lint.js examples"
+  },
+  "keywords": [
+    "agent-skills",
+    "skill-md",
+    "cursor",
+    "cursor-rules",
+    "mdc",
+    "linter",
+    "ai-agents",
+    "claude",
+    "grok",
+    "openclaw"
+  ],
+  "author": "Mateo Folgar (https://github.com/folgmateo)",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "agent-skills-lint": "bin/agent-skills-lint.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/folgmateo/agent-skills-lint.git"
+  }
+}

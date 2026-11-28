@@ -1,0 +1,63 @@
+/** Mensajes en español (por defecto) e inglés para cada código de regla. */
+export const MESSAGES = {
+  es: {
+    "skill/missing-frontmatter": () => "Falta el frontmatter YAML (bloque entre `---` al inicio del archivo)",
+    "skill/invalid-yaml": (p) => `El frontmatter no es YAML válido: ${p.error}`,
+    "skill/name-missing": () => "Falta el campo obligatorio `name`",
+    "skill/name-format": (p) => `\`name\` inválido ("${p.name}"): solo minúsculas a-z, números y guiones; sin guion al inicio/final ni guiones dobles`,
+    "skill/name-too-long": (p) => `\`name\` tiene ${p.length} caracteres (máximo 64)`,
+    "skill/name-dir-mismatch": (p) => `\`name\` ("${p.name}") debe coincidir con el nombre de la carpeta ("${p.dir}")`,
+    "skill/description-missing": () => "Falta el campo obligatorio `description` (qué hace la skill y cuándo usarla)",
+    "skill/description-too-long": (p) => `\`description\` tiene ${p.length} caracteres (máximo 1024)`,
+    "skill/description-short": (p) => `\`description\` es muy corta (${p.length} caracteres); los agentes la usan para decidir cuándo activar la skill`,
+    "skill/description-no-when": () => "`description` no dice *cuándo* usar la skill (p. ej. \"Usar cuando…\" / \"Use when…\")",
+    "skill/compatibility-too-long": (p) => `\`compatibility\` tiene ${p.length} caracteres (máximo 500)`,
+    "skill/metadata-not-map": () => "`metadata` debe ser un mapa de claves a valores de texto",
+    "skill/allowed-tools-type": () => "`allowed-tools` debe ser un texto con herramientas separadas por espacios",
+    "skill/unknown-field": (p) => `Campo \`${p.field}\` no definido en la especificación Agent Skills (algunos clientes lo ignoran)`,
+    "skill/empty-body": () => "El cuerpo de SKILL.md está vacío: agregá las instrucciones para el agente",
+    "skill/body-too-long": (p) => `SKILL.md tiene ${p.lines} líneas; se recomienda < 500 y mover detalles a references/`,
+    "skill/body-tokens": (p) => `El cuerpo pesa ~${p.tokens} tokens; se recomienda < 5000`,
+    "skill/broken-link": (p) => `Enlace roto: \`${p.target}\` no existe dentro de la skill`,
+    "mdc/missing-frontmatter": () => "La regla .mdc no tiene frontmatter: Cursor solo la aplicará si la mencionás manualmente",
+    "mdc/invalid-yaml": (p) => `El frontmatter no es YAML válido: ${p.error}`,
+    "mdc/always-apply-type": () => "`alwaysApply` debe ser `true` o `false`",
+    "mdc/globs-type": () => "`globs` debe ser un texto (p. ej. \"src/**/*.ts\") o una lista de textos",
+    "mdc/never-applied": () => "Sin `alwaysApply`, `globs` ni `description`: la regla nunca se aplicará automáticamente",
+    "mdc/too-long": (p) => `La regla tiene ${p.lines} líneas; las reglas largas gastan contexto (recomendado < 500)`,
+    "mdc/empty-body": () => "La regla está vacía",
+  },
+  en: {
+    "skill/missing-frontmatter": () => "Missing YAML frontmatter (block between `---` at the top of the file)",
+    "skill/invalid-yaml": (p) => `Frontmatter is not valid YAML: ${p.error}`,
+    "skill/name-missing": () => "Missing required field `name`",
+    "skill/name-format": (p) => `Invalid \`name\` ("${p.name}"): use lowercase a-z, digits and hyphens; no leading/trailing or double hyphens`,
+    "skill/name-too-long": (p) => `\`name\` is ${p.length} characters long (max 64)`,
+    "skill/name-dir-mismatch": (p) => `\`name\` ("${p.name}") must match the parent directory name ("${p.dir}")`,
+    "skill/description-missing": () => "Missing required field `description` (what the skill does and when to use it)",
+    "skill/description-too-long": (p) => `\`description\` is ${p.length} characters long (max 1024)`,
+    "skill/description-short": (p) => `\`description\` is very short (${p.length} chars); agents rely on it to decide when to activate the skill`,
+    "skill/description-no-when": () => "`description` does not say *when* to use the skill (e.g. \"Use when…\")",
+    "skill/compatibility-too-long": (p) => `\`compatibility\` is ${p.length} characters long (max 500)`,
+    "skill/metadata-not-map": () => "`metadata` must be a map of string keys to string values",
+    "skill/allowed-tools-type": () => "`allowed-tools` must be a space-separated string",
+    "skill/unknown-field": (p) => `Field \`${p.field}\` is not part of the Agent Skills spec (some clients ignore it)`,
+    "skill/empty-body": () => "SKILL.md body is empty: add instructions for the agent",
+    "skill/body-too-long": (p) => `SKILL.md has ${p.lines} lines; keep it under 500 and move details to references/`,
+    "skill/body-tokens": (p) => `Body is ~${p.tokens} tokens; under 5000 is recommended`,
+    "skill/broken-link": (p) => `Broken link: \`${p.target}\` does not exist inside the skill`,
+    "mdc/missing-frontmatter": () => "The .mdc rule has no frontmatter: Cursor will only apply it when mentioned manually",
+    "mdc/invalid-yaml": (p) => `Frontmatter is not valid YAML: ${p.error}`,
+    "mdc/always-apply-type": () => "`alwaysApply` must be `true` or `false`",
+    "mdc/globs-type": () => "`globs` must be a string (e.g. \"src/**/*.ts\") or a list of strings",
+    "mdc/never-applied": () => "No `alwaysApply`, `globs` or `description`: the rule will never be applied automatically",
+    "mdc/too-long": (p) => `The rule has ${p.lines} lines; long rules waste context (under 500 recommended)`,
+    "mdc/empty-body": () => "The rule is empty",
+  },
+};
+
+export function message(lang, code, params = {}) {
+  const table = MESSAGES[lang] ?? MESSAGES.es;
+  const fn = table[code] ?? MESSAGES.es[code];
+  return fn ? fn(params) : code;
+}

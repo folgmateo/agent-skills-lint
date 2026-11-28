@@ -1,0 +1,7 @@
+---
+description: Convenciones de TypeScript del proyecto
+globs: "src/**/*.ts"
+alwaysApply: false
+---
+
+- Usá `strict: true` y evitá `any`.
