@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { lintMdc, lintSkill } from "./rules.js";
 import { message } from "./messages.js";
@@ -20,12 +20,18 @@ export function kindOf(file) {
 /** Recorre carpetas y devuelve los archivos SKILL.md y .mdc encontrados (ordenados). */
 export function findFiles(targets) {
   const found = new Set();
+  const seenDirs = new Set(); // evita bucles con enlaces simbólicos
   const walk = (p) => {
     let st;
     try { st = statSync(p); } catch { return; }
     if (st.isDirectory()) {
       if (IGNORED_DIRS.has(path.basename(p))) return;
-      for (const entry of readdirSync(p)) walk(path.join(p, entry));
+      const real = realpathSync(p);
+      if (seenDirs.has(real)) return;
+      seenDirs.add(real);
+      let entries;
+      try { entries = readdirSync(p); } catch { return; } // carpeta sin permiso de lectura
+      for (const entry of entries) walk(path.join(p, entry));
     } else if (kindOf(p)) {
       found.add(path.normalize(p));
     }

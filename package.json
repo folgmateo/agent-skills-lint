@@ -44,5 +44,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/folgmateo/agent-skills-lint.git"
-  }
+  },
+  "bugs": {
+    "url": "https://github.com/folgmateo/agent-skills-lint/issues"
+  },
+  "homepage": "https://github.com/folgmateo/agent-skills-lint#readme"
 }
